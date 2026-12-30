@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DSAT Math Exam Portal — Eng. Mahmoud Naguib</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .wm-layer {
+      position: relative;
+      overflow: hidden;
+    }
+    .wm-layer::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      user-select: none;
+      opacity: 0.055;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='180'%3E%3Ctext x='18' y='110' transform='rotate(-26 160 90)' fill='%230f172a' font-family='Inter,Arial,sans-serif' font-size='20' font-weight='700'%3Eby Eng. Mahmoud Naguib%3C/text%3E%3C/svg%3E");
+      background-repeat: repeat;
+    }
+    .dashed-rule {
+      border-bottom: 2px dashed #94a3b8;
+    }
+    .dashed-top {
+      border-top: 2px dashed #94a3b8;
+    }
+    .math-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1.05;
+      margin: 0 2px;
+      font-size: 0.92em;
+    }
+    .math-frac .num { border-bottom: 1.5px solid currentColor; padding: 0 3px; }
+    .math-frac .den { padding: 0 3px; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+
+  <!-- ==================== VIEW 1: LOGIN ==================== -->
+  <div id="viewLogin" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-100 via-white to-blue-50">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+      <div class="bg-slate-900 text-white px-7 py-6">
+        <div class="text-xs uppercase tracking-widest text-blue-300 font-semibold">Digital SAT Mathematics</div>
+        <h1 class="text-2xl font-extrabold mt-1">DSAT Exam Portal</h1>
+        <p class="text-sm text-slate-300 mt-1">by Eng. Mahmoud Naguib</p>
+      </div>
+      <form id="loginForm" class="p-7 space-y-4">
+        <div id="loginExamBadge" class="hidden bg-blue-50 border border-blue-200 text-blue-900 text-xs font-semibold px-3 py-2 rounded-lg"></div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1">Full Name</label>
+          <input id="loginName" type="text" required placeholder="e.g., Omar Hassan"
+            class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1">Google Classroom Gmail</label>
+          <input id="loginEmail" type="email" required placeholder="student@gmail.com"
+            class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1">Student PIN</label>
+          <input id="loginPin" type="password" required placeholder="Enter your assigned PIN"
+            class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none text-sm" />
+        </div>
+        <div id="loginError" class="hidden text-xs font-semibold text-red-700 bg-red-50 border border-red-200 px-3 py-2 rounded-lg"></div>
+        <button id="loginBtn" type="submit"
+          class="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-2.5 rounded-lg shadow transition flex items-center justify-center gap-2">
+          <span>Sign In & Continue</span>
+        </button>
+        <p class="text-[11px] text-slate-500 text-center">
+          Your score and attempt history sync directly to Eng. Mahmoud Naguib's Master Sheet &amp; Google Classroom.
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== VIEW 2: EXAM PICKER HUB ==================== -->
+  <div id="viewHub" class="hidden min-h-screen flex flex-col">
+    <header class="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between">
+      <div>
+        <div class="text-xs font-bold text-blue-700 uppercase tracking-wider">Eng. Mahmoud Naguib</div>
+        <h1 class="text-lg font-extrabold text-slate-900">DSAT Practice Exam Portal (16 Tests)</h1>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="text-right">
+          <div id="hubStudentName" class="text-sm font-bold text-slate-800"></div>
+          <div id="hubStudentMeta" class="text-xs text-slate-500"></div>
+        </div>
+        <button id="logoutBtn" class="px-3 py-1.5 text-xs font-semibold border border-slate-300 rounded-lg hover:bg-slate-100">Sign Out</button>
+      </div>
+    </header>
+    <main class="max-w-5xl w-full mx-auto p-6 flex-1">
+      <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <h2 class="text-base font-bold text-slate-800">Available Practice Exams</h2>
+        <select id="hubFilter" class="px-3 py-1.5 text-xs font-semibold border border-slate-300 rounded-lg bg-white">
+          <option value="ALL">All Categories</option>
+        </select>
+      </div>
+      <div id="hubGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      <div id="hubEmpty" class="hidden text-center py-12 text-slate-500 text-sm">No visible exams found for your group yet.</div>
+    </main>
+  </div>
+
+  <!-- ==================== VIEW 3: BLUEBOOK EXAM ==================== -->
+  <div id="viewExam" class="hidden min-h-screen flex flex-col bg-white">
+    <!-- Top Bluebook Bar -->
+    <header class="h-16 px-4 sm:px-6 flex items-center justify-between bg-white dashed-rule sticky top-0 z-30">
+      <div class="min-w-0">
+        <div id="examModLabel" class="text-sm sm:text-base font-bold text-slate-900 truncate">Section 2, Module 1: Math</div>
+        <button id="directionsBtn" type="button" class="text-xs font-semibold text-slate-600 hover:text-slate-900 flex items-center gap-1">
+          Directions <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+
+      <div class="flex flex-col items-center">
+        <div id="timerDisplay" class="text-lg sm:text-xl font-bold tracking-tight tabular-nums text-slate-900">35:00</div>
+        <button id="toggleTimerBtn" type="button" class="mt-0.5 px-2.5 py-0.5 text-[10px] font-bold border border-slate-400 rounded-full hover:bg-slate-100">Hide</button>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-4">
+        <button id="calcBtn" type="button" class="flex flex-col items-center text-[10px] font-semibold text-slate-700 hover:text-blue-700">
+          <i data-lucide="calculator" class="w-4 h-4 mb-0.5"></i>Calculator
+        </button>
+        <button id="refBtn" type="button" class="flex flex-col items-center text-[10px] font-semibold text-slate-700 hover:text-blue-700">
+          <i data-lucide="file-text" class="w-4 h-4 mb-0.5"></i>Reference
+        </button>
+        <button id="exitExamBtn" type="button" class="flex flex-col items-center text-[10px] font-semibold text-slate-700 hover:text-red-700">
+          <i data-lucide="x" class="w-4 h-4 mb-0.5"></i>Exit
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Split Pane -->
+    <main class="flex-1 grid grid-cols-1 lg:grid-cols-2 min-h-0">
+      <!-- Left: Question Image -->
+      <section class="p-4 sm:p-6 border-b lg:border-b-0 lg:border-r border-dashed border-slate-300 flex flex-col">
+        <div class="flex items-center justify-between mb-3">
+          <span id="qBadge" class="text-xs font-bold bg-slate-100 text-slate-700 px-2.5 py-1 rounded-full">Module 1 · Q1</span>
+          <div class="flex items-center gap-1.5 text-xs">
+            <button id="zoomOutBtn" type="button" class="px-2 py-0.5 border rounded hover:bg-slate-100">−</button>
+            <span id="zoomLabel" class="font-semibold w-10 text-center">100%</span>
+            <button id="zoomInBtn" type="button" class="px-2 py-0.5 border rounded hover:bg-slate-100">+</button>
+            <button id="zoomResetBtn" type="button" class="px-2 py-0.5 border rounded hover:bg-slate-100">Reset</button>
+          </div>
+        </div>
+        <div class="wm-layer flex-1 border border-slate-200 rounded-xl bg-white p-3 overflow-auto flex items-start justify-center">
+          <img id="qStemImg" alt="Question" class="max-w-none shrink-0" style="width:100%;height:auto;" />
+        </div>
+      </section>
+
+      <!-- Right: Answer Choices / SPR -->
+      <section class="p-4 sm:p-6 flex flex-col">
+        <div class="flex items-center justify-between pb-2 border-b border-dashed border-slate-300 mb-4">
+          <div class="flex items-center gap-3">
+            <span id="qNumBox" class="w-7 h-7 bg-slate-900 text-white text-sm font-bold flex items-center justify-center rounded">1</span>
+            <button id="flagBtn" type="button" class="flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-amber-600">
+              <i data-lucide="bookmark" class="w-4 h-4"></i><span>Mark for Review</span>
+            </button>
+          </div>
+          <button id="abcToggleBtn" type="button" class="text-[11px] font-bold px-2 py-0.5 border border-slate-400 rounded hover:bg-slate-100">ABC</button>
+        </div>
+
+        <!-- MCQ -->
+        <div id="mcqArea" class="space-y-2.5"></div>
+
+        <!-- SPR -->
+        <div id="sprArea" class="hidden space-y-3">
+          <div class="flex items-center justify-between">
+            <label class="text-sm font-bold text-slate-800">Student-Produced Response</label>
+            <span id="sprCharCount" class="text-xs font-semibold text-slate-500">0/5 chars</span>
+          </div>
+          <input id="sprInput" type="text" maxlength="6" placeholder="e.g. 12, 3/4, or -2.5"
+            class="w-full px-4 py-3 text-lg font-mono border-2 border-slate-400 rounded-xl focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none" />
+          <div class="text-xs text-slate-600">Answer preview: <strong id="sprPreview" class="text-slate-900">—</strong></div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs text-slate-700 space-y-1.5">
+            <div class="font-bold text-blue-800">Student-Produced Response Directions</div>
+            <ul class="list-disc pl-4 space-y-1">
+              <li>If you find <strong>more than one correct answer</strong>, enter only one answer.</li>
+              <li>Enter up to <strong>5 characters</strong> for a positive answer and up to <strong>6 characters</strong> (including the negative sign) for a negative answer.</li>
+              <li>If your answer is a <strong>fraction</strong> that doesn't fit, enter its decimal equivalent.</li>
+              <li>If your answer is a <strong>decimal</strong> that doesn't fit, round or truncate at the fourth digit.</li>
+              <li>If your answer is a <strong>mixed number</strong> (such as 3½), enter it as an improper fraction (7/2) or decimal (3.5).</li>
+              <li><strong>Don't include symbols</strong> such as %, comma (,), or $.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigator Bar -->
+    <footer class="h-16 px-4 sm:px-6 flex items-center justify-between bg-white dashed-top sticky bottom-0 z-30">
+      <div id="footerStudentName" class="text-xs sm:text-sm font-bold text-slate-800 truncate max-w-[30%]"></div>
+      <button id="navPopoverBtn" type="button" class="px-4 py-2 bg-slate-900 text-white text-xs sm:text-sm font-bold rounded-lg flex items-center gap-1.5">
+        <span id="navBtnText">Question 1 of 22</span>
+        <i data-lucide="chevron-up" class="w-4 h-4"></i>
+      </button>
+      <div class="flex items-center gap-2">
+        <button id="prevBtn" type="button" class="px-4 py-2 text-xs sm:text-sm font-bold border border-slate-300 rounded-full hover:bg-slate-100">Back</button>
+        <button id="nextBtn" type="button" class="px-5 py-2 text-xs sm:text-sm font-bold bg-blue-700 hover:bg-blue-800 text-white rounded-full">Next</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== VIEW 4: CHECK YOUR WORK ==================== -->
+  <div id="viewReview" class="hidden min-h-screen flex flex-col bg-slate-50">
+    <header class="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between">
+      <h2 id="reviewTitle" class="text-lg font-extrabold text-slate-900">Check Your Work — Module 1</h2>
+      <button id="returnToQBtn" type="button" class="px-4 py-1.5 text-xs font-bold border border-slate-300 rounded-lg hover:bg-slate-100">Back to Question</button>
+    </header>
+    <main class="max-w-3xl w-full mx-auto p-6 flex-1">
+      <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+        <p class="text-sm text-slate-600 mb-5">Review your answers before continuing. Click any question number to jump back.</p>
+        <div id="reviewGrid" class="grid grid-cols-5 sm:grid-cols-8 gap-2.5"></div>
+        <div class="mt-6 flex items-center justify-between pt-4 border-t border-slate-200">
+          <div id="reviewStats" class="text-xs font-semibold text-slate-600"></div>
+          <button id="reviewAdvanceBtn" type="button" class="px-5 py-2.5 bg-blue-700 hover:bg-blue-800 text-white text-sm font-bold rounded-full"></button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== VIEW 5: RESULTS ==================== -->
+  <div id="viewResults" class="hidden min-h-screen bg-slate-50 p-4 sm:p-8">
+    <div class="max-w-4xl mx-auto space-y-5">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="bg-slate-900 text-white p-6 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div class="text-xs uppercase tracking-wider text-blue-300 font-semibold">Submitted to Eng. Mahmoud Naguib</div>
+            <h2 id="resExamTitle" class="text-xl font-extrabold mt-0.5"></h2>
+            <p id="resStudentLine" class="text-xs text-slate-300 mt-1"></p>
+          </div>
+          <div class="text-right">
+            <div class="text-xs text-slate-300 uppercase font-semibold">Estimated Score Range</div>
+            <div id="resRange" class="text-3xl font-extrabold text-emerald-400">—</div>
+          </div>
+        </div>
+        <div class="p-6 grid grid-cols-2 sm:grid-cols-4 gap-4 border-b border-slate-100">
+          <div class="bg-slate-50 rounded-xl p-3 text-center"><div class="text-xs text-slate-500">Total Correct</div><div id="resCorrect" class="text-xl font-extrabold">—</div></div>
+          <div class="bg-slate-50 rounded-xl p-3 text-center"><div class="text-xs text-slate-500">Accuracy</div><div id="resAccuracy" class="text-xl font-extrabold">—</div></div>
+          <div class="bg-slate-50 rounded-xl p-3 text-center"><div class="text-xs text-slate-500">Attempt #</div><div id="resAttempt" class="text-xl font-extrabold">—</div></div>
+          <div class="bg-slate-50 rounded-xl p-3 text-center"><div class="text-xs text-slate-500">Time Used</div><div id="resTime" class="text-xl font-extrabold">—</div></div>
+        </div>
+        <div class="p-6 space-y-3">
+          <h3 class="text-sm font-extrabold text-slate-900">Domain Breakdown</h3>
+          <div id="resDomains" class="space-y-2.5"></div>
+          <div class="pt-4 flex flex-wrap gap-2">
+            <button id="resBackHubBtn" type="button" class="px-4 py-2 text-xs font-bold bg-blue-700 text-white rounded-lg hover:bg-blue-800">Back to Exam Portal</button>
+            <button id="resExportCsvBtn" type="button" class="px-4 py-2 text-xs font-bold border border-slate-300 rounded-lg hover:bg-slate-100">Export CSV</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="resReviewCard" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+        <h3 class="text-sm font-extrabold text-slate-900 mb-3">Question Breakdown &amp; Solutions</h3>
+        <div id="resReviewList" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+  <!-- Navigator Popover -->
+  <div id="navModal" class="hidden fixed inset-0 bg-black/40 z-50 flex items-end sm:items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-5">
+      <div class="flex items-center justify-between mb-3">
+        <h3 id="navModalTitle" class="text-sm font-extrabold">Module 1</h3>
+        <button id="navModalClose" class="p-1 hover:bg-slate-100 rounded"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="navModalGrid" class="grid grid-cols-6 gap-2"></div>
+      <button id="goReviewBtn" type="button" class="mt-4 w-full py-2 bg-slate-900 text-white text-xs font-bold rounded-lg">Go to Review Page</button>
+    </div>
+  </div>
+
+  <!-- Calculator Modal (Desmos) -->
+  <div id="calcModal" class="hidden fixed top-16 right-4 z-40 w-[92vw] max-w-lg h-[500px] bg-white rounded-2xl shadow-2xl border border-slate-300 flex flex-col overflow-hidden">
+    <div class="bg-slate-900 text-white px-4 py-2 flex items-center justify-between text-xs font-bold">
+      <span>Desmos Graphing Calculator</span>
+      <button id="calcClose" class="hover:text-red-300">Close</button>
+    </div>
+    <iframe src="https://www.desmos.com/testing/cb-digital-sat/graphing" class="flex-1 w-full border-0" title="Desmos"></iframe>
+  </div>
+
+  <!-- Reference Sheet Modal -->
+  <div id="refModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-auto">
+      <div class="bg-slate-900 text-white px-5 py-3 flex items-center justify-between">
+        <span class="text-sm font-bold">Mathematics Reference Sheet</span>
+        <button id="refClose" class="text-xs font-bold hover:text-red-300">Close</button>
+      </div>
+      <div class="p-4">
+        <img src="https://drive.google.com/thumbnail?id=1cTin-28qM5gDH9KXMBgTlKBqs1KdGPTj&sz=w1600" alt="SAT Math Reference Sheet" class="w-full h-auto" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Worked Solution Modal (Zoom + Multi-Method OR) -->
+  <div id="solModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-5xl w-full max-h-[94vh] flex flex-col overflow-hidden">
+      <div class="bg-slate-900 text-white px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+        <div id="solTitle" class="text-sm font-bold">Worked Solution</div>
+        <div class="flex items-center gap-2 text-xs">
+          <button id="solZoomOut" class="px-2 py-1 bg-slate-700 rounded hover:bg-slate-600">−</button>
+          <span id="solZoomPct" class="font-bold w-11 text-center">100%</span>
+          <button id="solZoomIn" class="px-2 py-1 bg-slate-700 rounded hover:bg-slate-600">+</button>
+          <button id="solZoomReset" class="px-2 py-1 bg-slate-700 rounded hover:bg-slate-600">Reset</button>
+          <button id="solClose" class="ml-2 px-2.5 py-1 bg-red-600 rounded hover:bg-red-700 font-bold">Close</button>
+        </div>
+      </div>
+      <div id="solMetaBar" class="bg-slate-50 border-b border-slate-200 px-5 py-2 text-xs text-slate-700"></div>
+      <div id="solBody" class="p-4 overflow-auto flex-1 space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- Directions Modal -->
+  <div id="dirModal" class="hidden fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6">
+      <h3 class="text-base font-extrabold mb-2">Math Module Directions</h3>
+      <p class="text-xs text-slate-600 leading-relaxed mb-4">
+        Each module has <strong>22 questions</strong> and a <strong>35-minute</strong> timer. A calculator is permitted for all questions.
+        Answer every question—there is no penalty for guessing. Your progress auto-saves locally on this device.
+      </p>
+      <button id="dirClose" class="w-full py-2 bg-blue-700 text-white text-xs font-bold rounded-lg">Got It</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // PASTE YOUR NEW 16-TEST MASTER EXAM PORTAL WEB APP URL BELOW:
+      // ============================================================
+      const SHEET_WEBAPP_URL = "PASTE_YOUR_NEW_MASTER_EXAM_PORTAL_WEBAPP_URL_HERE";
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const deepExamId = (urlParams.get('id') || urlParams.get('exam') || '').trim();
+
+      const state = {
+        student: null,
+        pin: '',
+        exams: [],
+        exam: null,
+        modIndex: 0,
+        qIndex: 0,
+        answers: {},
+        flagged: {},
+        eliminated: {},
+        abcMode: false,
+        zoom: 100,
+        solZoom: 100,
+        secondsRemaining: 35 * 60,
+        timerHidden: false,
+        timerInterval: null,
+        startTimeMs: 0,
+        lastResult: null
+      };
+
+      const $ = id => document.getElementById(id);
+      const showView = id => {
+        ['viewLogin', 'viewHub', 'viewExam', 'viewReview', 'viewResults'].forEach(v => $(v).classList.toggle('hidden', v !== id));
+        if (window.lucide) lucide.createIcons();
+      };
+
+      function draftKey() {
+        return `dsat_exam_draft:${state.student ? state.student.email : 'anon'}:${state.exam ? state.exam.id : 'none'}`;
+      }
+      function saveDraft() {
+        if (!state.exam || !state.student) return;
+        try {
+          localStorage.setItem(draftKey(), JSON.stringify({
+            answers: state.answers,
+            flagged: state.flagged,
+            eliminated: state.eliminated,
+            modIndex: state.modIndex,
+            qIndex: state.qIndex
+          }));
+        } catch (_) {}
+      }
+      function loadDraft() {
+        try {
+          const raw = localStorage.getItem(draftKey());
+          if (!raw) return;
+          const d = JSON.parse(raw);
+          if (d.answers) state.answers = d.answers;
+          if (d.flagged) state.flagged = d.flagged;
+          if (d.eliminated) state.eliminated = d.eliminated;
+          if (typeof d.modIndex === 'number') state.modIndex = d.modIndex;
+          if (typeof d.qIndex === 'number') state.qIndex = d.qIndex;
+        } catch (_) {}
+      }
+      function clearDraft() {
+        try { localStorage.removeItem(draftKey()); } catch (_) {}
+      }
+
+      if (deepExamId) {
+        $('loginExamBadge').textContent = `Direct Exam Link: ${deepExamId}`;
+        $('loginExamBadge').classList.remove('hidden');
+      }
+
+      // ---- LOGIN ----
+      $('loginForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        $('loginError').classList.add('hidden');
+        const name = $('loginName').value.trim();
+        const email = $('loginEmail').value.trim().toLowerCase();
+        const pin = $('loginPin').value.trim();
+
+        if (!SHEET_WEBAPP_URL || SHEET_WEBAPP_URL.includes('PASTE_YOUR_NEW')) {
+          $('loginError').textContent = 'Admin setup required: paste your deployed MasterExamPortal.gs Web App URL into SHEET_WEBAPP_URL.';
+          $('loginError').classList.remove('hidden');
+          return;
+        }
+
+        $('loginBtn').disabled = true;
+        $('loginBtn').textContent = 'Verifying...';
+        try {
+          const q = new URLSearchParams({ action: deepExamId ? 'load' : 'list', email, pin });
+          if (deepExamId) q.set('id', deepExamId);
+          const resp = await fetch(`${SHEET_WEBAPP_URL}?${q.toString()}`);
+          const data = await resp.json();
+          if (!data.ok) {
+            throw new Error(data.error || 'Verification failed.');
+          }
+          state.student = data.student || { name, email, group: '' };
+          if (!state.student.name) state.student.name = name;
+          state.pin = pin;
+
+          if (deepExamId && data.exam) {
+            startExam(data.exam);
+          } else {
+            state.exams = data.exams || [];
+            renderHub();
+            showView('viewHub');
+          }
+        } catch (err) {
+          $('loginError').textContent = err.message || 'Could not connect to server.';
+          $('loginError').classList.remove('hidden');
+        } finally {
+          $('loginBtn').disabled = false;
+          $('loginBtn').textContent = 'Sign In & Continue';
+        }
+      });
+
+      // ---- HUB ----
+      function renderHub() {
+        $('hubStudentName').textContent = state.student.name;
+        $('hubStudentMeta').textContent = [state.student.email, state.student.group].filter(Boolean).join(' · ');
+        const cats = [...new Set(state.exams.map(x => x.category).filter(Boolean))];
+        $('hubFilter').innerHTML = '<option value="ALL">All Categories</option>' + cats.map(c => `<option value="${c}">${c}</option>`).join('');
+        drawHubCards();
+      }
+      $('hubFilter').addEventListener('change', drawHubCards);
+      function drawHubCards() {
+        const cat = $('hubFilter').value;
+        const list = cat === 'ALL' ? state.exams : state.exams.filter(x => x.category === cat);
+        $('hubEmpty').classList.toggle('hidden', list.length > 0);
+        $('hubGrid').innerHTML = list.map(ex => `
+          <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-blue-700 px-2 py-0.5 rounded">${ex.category || 'DSAT Math'}</span>
+                <span class="text-[11px] font-semibold text-slate-500">${ex.attempts ? `Attempts: ${ex.attempts}` : 'Not started'}</span>
+              </div>
+              <h3 class="font-extrabold text-slate-900 text-sm">${ex.title}</h3>
+              <p class="text-xs text-slate-500 mt-1">${ex.totalQs || 44} Qs · ${ex.durationMinutes || 35} min/module</p>
+            </div>
+            <button onclick="window.__openExam('${ex.id}')" class="w-full py-2 bg-slate-900 hover:bg-blue-700 text-white text-xs font-bold rounded-lg transition">
+              ${ex.attempts ? 'Retake / Open Exam' : 'Start Exam'}
+            </button>
+          </div>
+        `).join('');
+      }
+      window.__openExam = async examId => {
+        try {
+          const q = new URLSearchParams({ action: 'load', id: examId, email: state.student.email, pin: state.pin });
+          const resp = await fetch(`${SHEET_WEBAPP_URL}?${q.toString()}`);
+          const data = await resp.json();
+          if (!data.ok || !data.exam) throw new Error(data.error || 'Could not load exam.');
+          startExam(data.exam);
+        } catch (err) {
+          alert(err.message);
+        }
+      };
+      $('logoutBtn').addEventListener('click', () => {
+        clearInterval(state.timerInterval);
+        state.student = null;
+        showView('viewLogin');
+      });
+
+      // ---- EXAM ENGINE ----
+      function startExam(exam) {
+        state.exam = exam;
+        state.answers = {};
+        state.flagged = {};
+        state.eliminated = {};
+        state.modIndex = 0;
+        state.qIndex = 0;
+        state.startTimeMs = Date.now();
+        loadDraft();
+        $('footerStudentName').textContent = state.student.name;
+        startModuleTimer();
+        renderQuestion();
+        showView('viewExam');
+      }
+
+      function currentMod() { return state.exam.modules[state.modIndex]; }
+      function currentQ() { return currentMod().questions[state.qIndex]; }
+      function qKey(m, q) { return `M${m + 1} Q${q.num}`; }
+
+      function formatTime(sec) {
+        const s = Math.max(0, Math.floor(sec || 0));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+      }
+      function startModuleTimer() {
+        clearInterval(state.timerInterval);
+        const mod = currentMod();
+        state.secondsRemaining = (mod.durationMinutes || 35) * 60;
+        state.timerHidden = false;
+        $('toggleTimerBtn').textContent = 'Hide';
+        updateTimerUI();
+        state.timerInterval = setInterval(() => {
+          state.secondsRemaining--;
+          updateTimerUI();
+          if (state.secondsRemaining <= 0) {
+            clearInterval(state.timerInterval);
+            advanceModuleOrSubmit();
+          }
+        }, 1000);
+      }
+      function updateTimerUI() {
+        if (state.timerHidden) {
+          $('timerDisplay').textContent = '— —';
+          $('timerDisplay').className = 'text-lg sm:text-xl font-bold tracking-tight text-slate-400';
+          return;
+        }
+        $('timerDisplay').textContent = formatTime(state.secondsRemaining);
+        $('timerDisplay').className = state.secondsRemaining <= 300
+          ? 'text-lg sm:text-xl font-bold tracking-tight tabular-nums text-red-600'
+          : 'text-lg sm:text-xl font-bold tracking-tight tabular-nums text-slate-900';
+      }
+      $('toggleTimerBtn').addEventListener('click', () => {
+        state.timerHidden = !state.timerHidden;
+        $('toggleTimerBtn').textContent = state.timerHidden ? 'Show' : 'Hide';
+        updateTimerUI();
+      });
+
+      function renderQuestion() {
+        const mod = currentMod();
+        const q = currentQ();
+        if (!q) return;
+        const key = qKey(state.modIndex, q);
+
+        $('examModLabel').textContent = mod.label || `Section 2, Module ${state.modIndex + 1}: Math`;
+        $('qBadge').textContent = `Module ${state.modIndex + 1} · Q${q.num}`;
+        $('qNumBox').textContent = q.num;
+        $('navBtnText').textContent = `Question ${state.qIndex + 1} of ${mod.questions.length}`;
+        $('qStemImg').src = q.image || q.imageUrl || '';
+        $('qStemImg').style.width = `${state.zoom}%`;
+        $('zoomLabel').textContent = `${state.zoom}%`;
+
+        const isFlagged = !!state.flagged[key];
+        $('flagBtn').classList.toggle('text-amber-600', isFlagged);
+        $('prevBtn').disabled = state.qIndex === 0;
+        $('prevBtn').classList.toggle('opacity-40', state.qIndex === 0);
+        $('nextBtn').textContent = state.qIndex === mod.questions.length - 1 ? 'Review' : 'Next';
+
+        if (q.type === 'spr') {
+          $('mcqArea').classList.add('hidden');
+          $('sprArea').classList.remove('hidden');
+          $('abcToggleBtn').classList.add('hidden');
+          const val = state.answers[key] || '';
+          $('sprInput').value = val;
+          updateSprPreview(val);
+        } else {
+          $('mcqArea').classList.remove('hidden');
+          $('sprArea').classList.add('hidden');
+          $('abcToggleBtn').classList.remove('hidden');
+          const chosen = state.answers[key] || '';
+          const elim = state.eliminated[key] || {};
+          $('mcqArea').innerHTML = ['A', 'B', 'C', 'D'].map(L => {
+            const isSel = chosen === L;
+            const isEl = !!elim[L];
+            return `
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="window.__pickMcq('${L}')"
+                  class="flex-1 flex items-center gap-3 px-4 py-3 rounded-xl border-2 text-left transition ${isSel ? 'border-blue-700 bg-blue-50' : 'border-slate-300 hover:border-slate-500'} ${isEl ? 'opacity-40 line-through' : ''}">
+                  <span class="w-7 h-7 rounded-full border-2 flex items-center justify-center text-xs font-extrabold ${isSel ? 'bg-blue-700 border-blue-700 text-white' : 'border-slate-500 text-slate-700'}">${L}</span>
+                  <span class="text-sm font-semibold text-slate-800">${q.options && q.options[L] ? `<img src="${q.options[L]}" class="max-h-14 w-auto" />` : `Choice ${L}`}</span>
+                </button>
+                ${state.abcMode ? `<button type="button" onclick="window.__elim('${L}')" class="px-2 py-1 text-xs font-bold border rounded ${isEl ? 'bg-slate-800 text-white' : 'border-slate-300 text-slate-500'}">✕</button>` : ''}
+              </div>`;
+          }).join('');
+        }
+      }
+
+      function updateSprPreview(val) {
+        const clean = String(val || '').trim();
+        const maxLen = clean.startsWith('-') ? 6 : 5;
+        $('sprCharCount').textContent = `${clean.length}/${maxLen} chars`;
+        $('sprPreview').textContent = clean || '—';
+      }
+
+      window.__pickMcq = L => {
+        const key = qKey(state.modIndex, currentQ());
+        state.answers[key] = L;
+        saveDraft();
+        renderQuestion();
+      };
+      window.__elim = L => {
+        const key = qKey(state.modIndex, currentQ());
+        state.eliminated[key] = state.eliminated[key] || {};
+        state.eliminated[key][L] = !state.eliminated[key][L];
+        saveDraft();
+        renderQuestion();
+      };
+      $('sprInput').addEventListener('input', e => {
+        const key = qKey(state.modIndex, currentQ());
+        state.answers[key] = e.target.value;
+        updateSprPreview(e.target.value);
+        saveDraft();
+      });
+      $('flagBtn').addEventListener('click', () => {
+        const key = qKey(state.modIndex, currentQ());
+        state.flagged[key] = !state.flagged[key];
+        saveDraft();
+        renderQuestion();
+      });
+      $('abcToggleBtn').addEventListener('click', () => {
+        state.abcMode = !state.abcMode;
+        renderQuestion();
+      });
+      $('zoomInBtn').addEventListener('click', () => { state.zoom = Math.min(250, state.zoom + 20); renderQuestion(); });
+      $('zoomOutBtn').addEventListener('click', () => { state.zoom = Math.max(60, state.zoom - 20); renderQuestion(); });
+      $('zoomResetBtn').addEventListener('click', () => { state.zoom = 100; renderQuestion(); });
+
+      $('prevBtn').addEventListener('click', () => {
+        if (state.qIndex > 0) { state.qIndex--; saveDraft(); renderQuestion(); }
+      });
+      $('nextBtn').addEventListener('click', () => {
+        const mod = currentMod();
+        if (state.qIndex < mod.questions.length - 1) {
+          state.qIndex++; saveDraft(); renderQuestion();
+        } else {
+          openReviewPage();
+        }
+      });
+
+      // ---- REVIEW PAGE ----
+      function openReviewPage() {
+        const mod = currentMod();
+        $('reviewTitle').textContent = `Check Your Work — ${mod.name || 'Module ' + (state.modIndex + 1)}`;
+        let answered = 0;
+        $('reviewGrid').innerHTML = mod.questions.map((q, i) => {
+          const key = qKey(state.modIndex, q);
+          const has = !!String(state.answers[key] || '').trim();
+          const fl = !!state.flagged[key];
+          if (has) answered++;
+          return `<button type="button" onclick="window.__jumpQ(${i})" class="h-11 rounded-lg border-2 text-xs font-extrabold flex flex-col items-center justify-center ${has ? 'bg-blue-700 border-blue-700 text-white' : 'bg-white border-dashed border-slate-400 text-slate-700'} ${fl ? 'ring-2 ring-amber-400' : ''}">${q.num}${fl ? ' ★' : ''}</button>`;
+        }).join('');
+        $('reviewStats').textContent = `${answered} of ${mod.questions.length} answered`;
+        $('reviewAdvanceBtn').textContent = state.modIndex < state.exam.modules.length - 1 ? 'Start Module 2' : 'Submit Exam to Eng. Mahmoud Naguib';
+        showView('viewReview');
+      }
+      window.__jumpQ = i => { state.qIndex = i; saveDraft(); renderQuestion(); showView('viewExam'); };
+      $('returnToQBtn').addEventListener('click', () => { renderQuestion(); showView('viewExam'); });
+      $('reviewAdvanceBtn').addEventListener('click', () => advanceModuleOrSubmit());
+
+      async function advanceModuleOrSubmit() {
+        if (state.modIndex < state.exam.modules.length - 1) {
+          state.modIndex++;
+          state.qIndex = 0;
+          saveDraft();
+          startModuleTimer();
+          renderQuestion();
+          showView('viewExam');
+          return;
+        }
+        clearInterval(state.timerInterval);
+        const timeUsedSec = Math.round((Date.now() - state.startTimeMs) / 1000);
+        const payload = {
+          examId: state.exam.id,
+          examTitle: state.exam.title,
+          studentName: state.student.name,
+          studentEmail: state.student.email,
+          classroomGmail: state.student.email,
+          pin: state.pin,
+          mode: 'full',
+          timeUsed: formatTime(timeUsedSec),
+          answers: state.answers
+        };
+        $('reviewAdvanceBtn').disabled = true;
+        $('reviewAdvanceBtn').textContent = 'Submitting...';
+        try {
+          const resp = await fetch(SHEET_WEBAPP_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+          const res = await resp.json();
+          if (!res.ok) throw new Error(res.error || 'Submission failed.');
+          clearDraft();
+          state.lastResult = res;
+          renderResults(res, payload.timeUsed);
+          showView('viewResults');
+        } catch (err) {
+          alert('Submission error: ' + err.message);
+        } finally {
+          $('reviewAdvanceBtn').disabled = false;
+        }
+      }
+
+      // ---- RESULTS ----
+      function renderResults(res, timeUsed) {
+        $('resExamTitle').textContent = res.examTitle || state.exam.title;
+        $('resStudentLine').textContent = `${state.student.name} · ${state.student.email}`;
+        $('resRange').textContent = res.estimatedScoreRange || '—';
+        $('resCorrect').textContent = `${res.totalCorrect} / ${res.totalQs}`;
+        $('resAccuracy').textContent = res.accuracy || '—';
+        $('resAttempt').textContent = `#${res.attemptNumber || 1}`;
+        $('resTime').textContent = timeUsed || '—';
+
+        const doms = res.domainPercentages || {};
+        $('resDomains').innerHTML = Object.entries(doms).map(([name, pct]) => {
+          const num = parseInt(pct, 10) || 0;
+          return `
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1"><span>${name}</span><span>${pct}</span></div>
+              <div class="h-2.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-blue-700 rounded-full" style="width:${num}%"></div></div>
+            </div>`;
+        }).join('');
+
+        const rev = res.review || [];
+        $('resReviewList').innerHTML = rev.length ? rev.map((it, idx) => `
+          <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg border ${it.isCorrect ? 'border-emerald-200 bg-emerald-50/50' : 'border-red-200 bg-red-50/50'} text-xs">
+            <div>
+              <strong>${it.label}</strong> · <span class="text-slate-600">${it.domain || ''}</span>
+              <span class="ml-2">Your answer: <strong>${it.studentAnswer || 'Blank'}</strong></span>
+              ${it.correctAnswer ? `<span class="ml-2 text-emerald-800">Correct: <strong>${it.correctAnswer}</strong></span>` : ''}
+            </div>
+            ${res.solutionsUnlocked && it.solutionPreviewUrls && it.solutionPreviewUrls.length ? `<button type="button" onclick="window.__openSol(${idx})" class="px-2.5 py-1 bg-slate-900 text-white rounded font-bold">View Solution</button>` : ''}
+          </div>
+        `).join('') : '<p class="text-xs text-slate-500">Detailed review is locked or unavailable for this exam.</p>';
+      }
+
+      window.__openSol = idx => {
+        const it = state.lastResult.review[idx];
+        state.solZoom = 100;
+        $('solTitle').textContent = `Worked Solution — ${it.label}`;
+        $('solMetaBar').textContent = `Domain: ${it.domain} | Your Answer: ${it.studentAnswer || 'Blank'} | Correct: ${it.correctAnswer}`;
+        renderSolBody(it);
+        $('solModal').classList.remove('hidden');
+        window.__activeSol = it;
+      };
+      function renderSolBody(it) {
+        $('solZoomPct').textContent = `${state.solZoom}%`;
+        const imgs = it.solutionPreviewUrls || [];
+        $('solBody').innerHTML = imgs.map((u, i) => `
+          ${i > 0 ? '<div class="text-center text-xs font-extrabold text-slate-400 tracking-widest">—— OR ——</div>' : ''}
+          <div class="text-xs font-bold text-slate-600">Method ${i + 1}${it.solutionUrls && it.solutionUrls[i] ? ` · <a href="${it.solutionUrls[i]}" target="_blank" class="text-blue-700 underline">Open in Drive</a>` : ''}</div>
+          <div class="wm-layer border rounded-lg p-2 bg-white overflow-auto">
+            <img src="${u}" style="width:${state.solZoom}%;max-width:none;" class="shrink-0 h-auto" />
+          </div>
+        `).join('');
+      }
+      $('solZoomIn').addEventListener('click', () => { state.solZoom = Math.min(300, state.solZoom + 25); renderSolBody(window.__activeSol); });
+      $('solZoomOut').addEventListener('click', () => { state.solZoom = Math.max(50, state.solZoom - 25); renderSolBody(window.__activeSol); });
+      $('solZoomReset').addEventListener('click', () => { state.solZoom = 100; renderSolBody(window.__activeSol); });
+      $('solClose').addEventListener('click', () => $('solModal').classList.add('hidden'));
+
+      $('resBackHubBtn').addEventListener('click', async () => {
+        const q = new URLSearchParams({ action: 'list', email: state.student.email, pin: state.pin });
+        const resp = await fetch(`${SHEET_WEBAPP_URL}?${q.toString()}`);
+        const data = await resp.json();
+        if (data.ok) state.exams = data.exams || [];
+        renderHub();
+        showView('viewHub');
+      });
+
+      $('resExportCsvBtn').addEventListener('click', () => {
+        const r = state.lastResult;
+        if (!r) return;
+        const rows = [['Exam', 'Student', 'Email', 'Attempt', 'Range', 'Correct', 'Total', 'Accuracy'], [r.examTitle, state.student.name, state.student.email, r.attemptNumber, r.estimatedScoreRange, r.totalCorrect, r.totalQs, r.accuracy]];
+        const csv = rows.map(row => row.map(c => `"${String(c || '').replace(/"/g, '""')}"`).join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `${state.exam.id}_score.csv`;
+        a.click();
+      });
+
+      // ---- MODALS & SHORTCUTS ----
+      $('navPopoverBtn').addEventListener('click', () => {
+        const mod = currentMod();
+        $('navModalTitle').textContent = mod.name || `Module ${state.modIndex + 1}`;
+        $('navModalGrid').innerHTML = mod.questions.map((q, i) => {
+          const key = qKey(state.modIndex, q);
+          const has = !!String(state.answers[key] || '').trim();
+          const cur = i === state.qIndex;
+          return `<button type="button" onclick="$('navModal').classList.add('hidden');window.__jumpQ(${i})" class="h-10 rounded-lg border-2 text-xs font-extrabold ${has ? 'bg-blue-700 border-blue-700 text-white' : 'border-slate-300 text-slate-700'} ${cur ? 'ring-2 ring-slate-900' : ''}">${q.num}</button>`;
+        }).join('');
+        $('navModal').classList.remove('hidden');
+      });
+      $('navModalClose').addEventListener('click', () => $('navModal').classList.add('hidden'));
+      $('goReviewBtn').addEventListener('click', () => { $('navModal').classList.add('hidden'); openReviewPage(); });
+      $('calcBtn').addEventListener('click', () => $('calcModal').classList.toggle('hidden'));
+      $('calcClose').addEventListener('click', () => $('calcModal').classList.add('hidden'));
+      $('refBtn').addEventListener('click', () => $('refModal').classList.remove('hidden'));
+      $('refClose').addEventListener('click', () => $('refModal').classList.add('hidden'));
+      $('directionsBtn').addEventListener('click', () => $('dirModal').classList.remove('hidden'));
+      $('dirClose').addEventListener('click', () => $('dirModal').classList.add('hidden'));
+      $('exitExamBtn').addEventListener('click', () => {
+        if (confirm('Exit exam? Your progress is auto-saved on this device.')) {
+          clearInterval(state.timerInterval);
+          showView('viewHub');
+        }
+      });
+
+      if (window.lucide) lucide.createIcons();
+    })();
+  </script>
+</body>
+</html>
